@@ -96,3 +96,18 @@ def test_dataset_all_cases_and_repeats():
 def test_dataset_limit():
     runs = run_evaluation(DATA / 'evaluation.json', FakeClient(), methods=('fixed_retrieval',), limit=1)
     assert len(runs) == 1
+
+
+def test_agent_versions_select_distinct_policies(monkeypatch):
+    from floorplan_agent import evaluation
+    policies = []
+
+    def fake_investigate(comparison, evidence, client, **kwargs):
+        policies.append(kwargs['policy'])
+        return one_shot(comparison, evidence, FakeClient(), method='all_context')
+
+    monkeypatch.setattr(evaluation, 'investigate', fake_investigate)
+    runs = run_evaluation(DATA / 'evaluation.json', None,
+                          methods=('agent_v1', 'agent'), limit=1)
+    assert policies == ['v1', 'v2']
+    assert set(summarize(runs)) == {'agent_v1', 'agent'}

@@ -16,8 +16,9 @@ from .detector import Comparison, compare_plans
 from .evidence import Bounds, EvidenceStore, load_evidence
 from .models import Model, load_plan
 
-Method = Literal['agent', 'all_context', 'fixed_retrieval']
-METHODS = ('agent', 'all_context', 'fixed_retrieval')
+Method = Literal['agent', 'all_context', 'fixed_retrieval', 'agent_v1']
+METHODS = ('agent', 'all_context', 'fixed_retrieval', 'agent_v1')
+DEFAULT_METHODS = ('agent', 'all_context', 'fixed_retrieval')
 LABELS = ('supported', 'contradicted', 'inconclusive')
 
 BASELINE_INSTRUCTIONS = """You investigate discrepancies between two revisions of the same
@@ -165,7 +166,7 @@ def summarize(runs: list[EvalRun]) -> dict:
     return summary
 
 
-def run_evaluation(dataset_path: Path, client, *, methods=METHODS, repeats=1,
+def run_evaluation(dataset_path: Path, client, *, methods=DEFAULT_METHODS, repeats=1,
                    model=DEFAULT_MODEL, max_rounds=8, limit=None) -> list[EvalRun]:
     dataset = Dataset.model_validate_json(dataset_path.read_text(encoding='utf-8'))
     if len({c.id for c in dataset.cases}) != len(dataset.cases):
@@ -181,8 +182,9 @@ def run_evaluation(dataset_path: Path, client, *, methods=METHODS, repeats=1,
         evidence = load_evidence(base / case.evidence, comparison.property_id)
         for repeat in range(1, repeats + 1):
             for method in methods:
-                report = (investigate(comparison, evidence, client, model=model, max_rounds=max_rounds)
-                          if method == 'agent' else one_shot(comparison, evidence, client, method=method, model=model))
+                report = (investigate(comparison, evidence, client, model=model, max_rounds=max_rounds,
+                                      policy='v1' if method == 'agent_v1' else 'v2')
+                          if method in ('agent', 'agent_v1') else one_shot(comparison, evidence, client, method=method, model=model))
                 runs.append(EvalRun(case_id=case.id, repeat=repeat, method=method,
                                     expected=case.expected, report=report))
     return runs
@@ -191,7 +193,7 @@ def run_evaluation(dataset_path: Path, client, *, methods=METHODS, repeats=1,
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dataset', type=Path, default=Path('data/evaluation.json'))
-    parser.add_argument('--methods', nargs='+', choices=METHODS, default=list(METHODS))
+    parser.add_argument('--methods', nargs='+', choices=METHODS, default=list(DEFAULT_METHODS))
     parser.add_argument('--repeats', type=int, choices=range(1, 11), default=1, metavar='1..10')
     parser.add_argument('--limit', type=int, choices=range(1, 1001), metavar='1..1000')
     parser.add_argument('--max-rounds', type=int, choices=range(1, 21), default=8, metavar='1..20')
@@ -207,6 +209,7 @@ def main():
                           max_rounds=args.max_rounds, limit=args.limit)
     summary = summarize(runs)
     report = {'model': args.model, 'repeats': args.repeats, 'max_rounds': args.max_rounds,
+              'agent_policy': 'v2', 'dataset': str(args.dataset),
               'summary': summary, 'runs': [r.model_dump(mode='json') for r in runs]}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')

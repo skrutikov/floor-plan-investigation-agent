@@ -2,7 +2,7 @@
 
 A research prototype exploring whether an AI agent can investigate discrepancies between preliminary and detailed floor plans more effectively than a fixed workflow. Geometry calculations remain deterministic; the agent decides which evidence to investigate and when to escalate to a human reviewer.
 
-## Milestone 5 — comparative evaluation
+## Milestone 5.1 — budget-aware investigation
 
 This version loads and validates synthetic floor plans, renders two revisions side by side and detects room and segment changes. It also provides read-only spatial retrieval of synthetic evidence. A read-only LLM agent now investigates the detected changes using evidence tools and submits a recommendation for human review.
 
@@ -83,13 +83,30 @@ Accuracy uses all runs as denominator; execution failures never count as a corre
 
 These six cases share one geometry and are hand-authored development cases, not a held-out benchmark. The remote-clue case favors adaptive retrieval over a local-only fixed strategy by design; all-context is a strong control at this small scale. Do not claim general superiority from this dataset. Add varied floor plans, larger evidence sets and held-out labels before drawing broader conclusions.
 
+## Agent optimization (v2)
+
+The [original evaluation](docs/evaluation-v1.md) found two round-limit failures and two unnecessary abstentions in 18 agent runs. The all-context baseline achieved 18/18 on the small development dataset.
+
+V2 (the default agent) gives the model the remaining budget and discovered/unread IDs, restricts the last round to conclusion submission, rejects exact duplicate searches and repeated inspections, and instructs the model to follow relevant evidence references outside the original discrepancy region. Search results expose new and unread IDs. These controls do not guarantee a correct or valid final submission. Different but overlapping queries are still allowed; the model must judge their usefulness. The original v1 policy remains selectable and retains its prompt, tool availability and result format.
+
+Preserve the previous raw results locally before running more experiments:
+
+```bash
+cp -n output/evaluation.json output/evaluation-v1.json
+python -m pytest
+python -m floorplan_agent.evaluation --methods agent_v1 agent --repeats 3 --output output/evaluation-v1-v2.json
+```
+
+The last command performs 36 paid investigations (up to 288 API requests at eight rounds each). For a cheaper first pass use --repeats 1. The method named agent is v2; agent_v1 is the original. The individual agent CLI also accepts --policy v1 or --policy v2. The original six cases are regression/development cases, not held-out evidence. Larger evidence collections and novel floor-plan geometries remain separate evaluation work.
+
 ## Roadmap
 
 1. Domain models and visualization (complete).
 2. Deterministic discrepancy detection and unit tests (complete).
 3. Evidence store with synthetic observations (complete); actual imagery is future work.
 4. Bounded LLM tool-calling loop with traceable conclusions and human escalation (complete).
-5. Evaluation against fixed workflows and direct LLM reasoning using labeled cases (implemented; comparative runs pending).
+5. Evaluation against fixed workflows and direct LLM reasoning using labeled cases (baseline measured).
+   - 5.1 Budget-aware agent optimization (implemented; comparative verification pending).
 6. Event-driven investigation of updated floor plans.
 
 Synthetic cases provide controlled ground truth for future experiments, not evidence of performance on real restoration projects.

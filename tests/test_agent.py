@@ -90,7 +90,7 @@ def test_decisive_without_evidence(case):
 
 
 def test_inspect_before_search(case):
-    report = investigate(*case, FakeClient(inspect('e01')), max_rounds=1)
+    report = investigate(*case, FakeClient(inspect('e01'), submit('inconclusive')), max_rounds=2)
     assert report.status == 'inconclusive'
     assert 'error' in report.trace[0].result
 
@@ -133,3 +133,55 @@ def test_no_changes(case):
 def test_wrong_property(case):
     with pytest.raises(ValueError, match='same property'):
         investigate(case[0], case[1].model_copy(update={'property_id': 'other'}), None)
+
+
+def test_budget_reserves_submission(case):
+    client = FakeClient(search(), submit('inconclusive'))
+    report = investigate(*case, client, max_rounds=2)
+    assert report.termination == 'submitted'
+    assert len(client.requests[0]['tools']) == 3
+    assert [t['name'] for t in client.requests[1]['tools']] == ['submit_conclusion']
+    assert 'Round 1 of 2' in client.requests[0]['instructions']
+    assert 'Final round' in client.requests[1]['instructions']
+
+
+def test_final_round_rejects_search(case):
+    report = investigate(*case, FakeClient(search()), max_rounds=1)
+    assert report.termination == 'round_limit'
+    assert 'Final round' in report.trace[0].result['error']
+
+
+def test_duplicate_search_rejected(case):
+    client = FakeClient(search(), search(), submit('inconclusive'))
+    report = investigate(*case, client)
+    assert report.termination == 'submitted'
+    assert report.trace[0].result['new_ids'] == ['e01', 'e02']
+    assert 'Identical search' in report.trace[1].result['error']
+
+
+def test_duplicate_inspection_rejected(case):
+    report = investigate(*case, FakeClient(search(), inspect('e01'), inspect('e01'), submit('inconclusive', ['e01'])))
+    assert 'already inspected' in report.trace[2].result['error']
+
+
+def test_reference_following(case):
+    comparison, _ = case
+    evidence = load_evidence(CASE / 'evidence_remote_clue.json')
+    remote = call('search_evidence', dict(min_x=1, min_y=1, max_x=1, max_y=1, margin=0, source='site_note'))
+    client = FakeClient(search(), inspect('e01'), inspect('e02'), remote,
+                        inspect('e04'), submit('supported', ['e01', 'e04']))
+    report = investigate(comparison, evidence, client)
+    assert report.status == 'supported'
+    assert report.trace[3].result['new_ids'] == ['e03', 'e04']
+    assert 'references' in client.requests[0]['instructions']
+    assert 'outside the changed geometry' in client.requests[0]['instructions']
+
+
+def test_original_policy_keeps_original_behavior(case):
+    from floorplan_agent.agent import INSTRUCTIONS
+    client = FakeClient(search(), search())
+    report = investigate(*case, client, max_rounds=2, policy='v1')
+    assert report.termination == 'round_limit'
+    assert all(len(req['tools']) == 3 and req['instructions'] == INSTRUCTIONS for req in client.requests)
+    assert report.trace[0].result == report.trace[1].result
+    assert 'new_ids' not in report.trace[0].result
