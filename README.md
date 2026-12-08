@@ -2,9 +2,9 @@
 
 A research prototype exploring whether an AI agent can investigate discrepancies between preliminary and detailed floor plans more effectively than a fixed workflow. Geometry calculations remain deterministic; a future agent will decide which evidence to investigate and when to escalate to a human reviewer.
 
-## Milestone 2 — deterministic discrepancy detection
+## Milestone 3 — independent evidence retrieval
 
-This version loads and validates synthetic floor plans, renders two revisions side by side and detects room and segment changes. It does not yet use an LLM or establish which revision is correct.
+This version loads and validates synthetic floor plans, renders two revisions side by side and detects room and segment changes. It also provides read-only spatial retrieval of synthetic evidence. It does not yet use an LLM or establish which revision is correct.
 
 ```bash
 python -m venv .venv
@@ -32,11 +32,26 @@ Wall and door changes use geometric line-set differences, independent of IDs, en
 
 The example report identifies a split of the living room into living room and office, a 4 m added partition and a 0.8 m added door, with no change in covered floor area. These are geometric observations, not proof that the detailed revision is correct.
 
+## Evidence retrieval
+
+Three independent alternative scenarios share the same two floor-plan revisions: supported, contradicted and ambiguous. Each contains synthetic text observations in place of actual photographs, plus an unrelated kitchen note. They are alternatives, not observations to combine. No real images or computer vision are used.
+
+Search the area of the added partition (x=4, y=2..6):
+
+```bash
+python -m floorplan_agent.evidence data/cases/added_partition/evidence_supported.json --property-id synthetic-001 --bounds 4 2 4 6
+python -m floorplan_agent.evidence data/cases/added_partition/evidence_supported.json --inspect e01
+```
+
+Search returns metadata only; inspection returns the full observation. Bounds may be points, horizontal/vertical lines or rectangles. An optional nonnegative margin is measured in metres; results are sorted by geometric distance then ID. An optional source filter selects photo observations or site notes. Coverage is a synthetic spatial index, not a model of camera visibility or reliability. Retrieval currently scans all records.
+
+The future agent will receive records rather than scenario filenames or expected labels. The files are deliberately named for human readability; evaluation must not leak these names into model context. No conclusions are stored in the metadata. These three simple scenarios are a starting point, not a representative benchmark.
+
 ## Roadmap
 
 1. Domain models and visualization (complete).
-2. Deterministic discrepancy detection and unit tests (this milestone).
-3. Evidence store with synthetic observations, later imagery.
+2. Deterministic discrepancy detection and unit tests (complete).
+3. Evidence store with synthetic observations (this milestone); actual imagery is future work.
 4. Bounded LLM tool-calling loop with traceable conclusions and human escalation.
 5. Evaluation against fixed workflows and direct LLM reasoning using labeled cases.
 6. Event-driven investigation of updated floor plans.
