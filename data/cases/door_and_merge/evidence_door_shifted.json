@@ -1,0 +1,31 @@
+{
+  "property_id": "synthetic-002",
+  "records": [
+    {
+      "id": "a01",
+      "source": "photo_observation",
+      "title": "Lower view of partition",
+      "bounds": {
+        "min_x": 2.7,
+        "min_y": 0.5,
+        "max_x": 3.3,
+        "max_y": 2.1
+      },
+      "synthetic": true,
+      "observation": "The wall surface is continuous where the former opening at x=3, y=1 to 1.8 was located; the opening has been filled."
+    },
+    {
+      "id": "a02",
+      "source": "photo_observation",
+      "title": "Upper view of partition",
+      "bounds": {
+        "min_x": 2.7,
+        "min_y": 2.7,
+        "max_x": 3.3,
+        "max_y": 4.1
+      },
+      "synthetic": true,
+      "observation": "A hinged door and permanent frame are visible on x=3, extending from y=3 to y=3.8."
+    }
+  ]
+}

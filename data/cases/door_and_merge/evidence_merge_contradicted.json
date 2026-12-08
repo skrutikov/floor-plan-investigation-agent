@@ -1,0 +1,31 @@
+{
+  "property_id": "synthetic-002",
+  "records": [
+    {
+      "id": "a01",
+      "source": "photo_observation",
+      "title": "View along central partition",
+      "bounds": {
+        "min_x": 2.7,
+        "min_y": 0,
+        "max_x": 3.3,
+        "max_y": 5
+      },
+      "synthetic": true,
+      "observation": "A permanent floor-to-ceiling partition still divides the two rooms at x=3 for the full length from y=0 to y=5."
+    },
+    {
+      "id": "a02",
+      "source": "photo_observation",
+      "title": "Interior passage",
+      "bounds": {
+        "min_x": 2.7,
+        "min_y": 0.5,
+        "max_x": 3.3,
+        "max_y": 2.1
+      },
+      "synthetic": true,
+      "observation": "The hinged door and frame remain visible between y=1 and y=1.8 on that partition."
+    }
+  ]
+}

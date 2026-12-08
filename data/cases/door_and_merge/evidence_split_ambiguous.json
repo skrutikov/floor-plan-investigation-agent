@@ -1,0 +1,31 @@
+{
+  "property_id": "synthetic-002",
+  "records": [
+    {
+      "id": "a01",
+      "source": "photo_observation",
+      "title": "Central room view",
+      "bounds": {
+        "min_x": 2.7,
+        "min_y": 0,
+        "max_x": 3.3,
+        "max_y": 5
+      },
+      "synthetic": true,
+      "observation": "Temporary floor-to-ceiling protective sheeting obscures the line x=3. It is not possible to determine whether there is a permanent wall behind the sheeting."
+    },
+    {
+      "id": "a02",
+      "source": "photo_observation",
+      "title": "Lower passage view",
+      "bounds": {
+        "min_x": 2.7,
+        "min_y": 0.5,
+        "max_x": 3.3,
+        "max_y": 2.1
+      },
+      "synthetic": true,
+      "observation": "The proposed doorway area is covered by opaque sheeting. The presence or absence of a door or opening cannot be determined."
+    }
+  ]
+}

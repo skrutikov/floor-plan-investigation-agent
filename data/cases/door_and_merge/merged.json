@@ -1,0 +1,76 @@
+{
+  "property_id": "synthetic-002",
+  "revision": "merged",
+  "units": "m",
+  "rooms": [
+    {
+      "id": "combined",
+      "name": "Combined room",
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          8,
+          5
+        ],
+        [
+          0,
+          5
+        ]
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "id": "south",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        8,
+        0
+      ]
+    },
+    {
+      "id": "east",
+      "start": [
+        8,
+        0
+      ],
+      "end": [
+        8,
+        5
+      ]
+    },
+    {
+      "id": "north",
+      "start": [
+        8,
+        5
+      ],
+      "end": [
+        0,
+        5
+      ]
+    },
+    {
+      "id": "west",
+      "start": [
+        0,
+        5
+      ],
+      "end": [
+        0,
+        0
+      ]
+    }
+  ],
+  "doors": []
+}

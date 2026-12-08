@@ -1,0 +1,122 @@
+{
+  "property_id": "synthetic-002",
+  "revision": "door_shifted",
+  "units": "m",
+  "rooms": [
+    {
+      "id": "lounge",
+      "name": "Lounge",
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          0,
+          5
+        ]
+      ]
+    },
+    {
+      "id": "study",
+      "name": "Study",
+      "polygon": [
+        [
+          3,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          8,
+          5
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "id": "south",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        8,
+        0
+      ]
+    },
+    {
+      "id": "east",
+      "start": [
+        8,
+        0
+      ],
+      "end": [
+        8,
+        5
+      ]
+    },
+    {
+      "id": "north",
+      "start": [
+        8,
+        5
+      ],
+      "end": [
+        0,
+        5
+      ]
+    },
+    {
+      "id": "west",
+      "start": [
+        0,
+        5
+      ],
+      "end": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "partition",
+      "start": [
+        3,
+        0
+      ],
+      "end": [
+        3,
+        5
+      ]
+    }
+  ],
+  "doors": [
+    {
+      "id": "interior",
+      "wall_id": "partition",
+      "start": [
+        3,
+        3
+      ],
+      "end": [
+        3,
+        3.8
+      ]
+    }
+  ]
+}

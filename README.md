@@ -97,7 +97,24 @@ python -m pytest
 python -m floorplan_agent.evaluation --methods agent_v1 agent --repeats 3 --output output/evaluation-v1-v2.json
 ```
 
-The last command performs 36 paid investigations (up to 288 API requests at eight rounds each). For a cheaper first pass use --repeats 1. The method named agent is v2; agent_v1 is the original. The individual agent CLI also accepts --policy v1 or --policy v2. The original six cases are regression/development cases, not held-out evidence. Larger evidence collections and novel floor-plan geometries remain separate evaluation work.
+The last command performs 36 paid investigations (up to 288 API requests at eight rounds each). For a cheaper first pass use --repeats 1. The method named agent is v2; agent_v1 is the original. The individual agent CLI also accepts --policy v1 or --policy v2. The original six cases are regression/development cases, not held-out evidence. Two additional experiments are now available:
+
+### Geometry validation
+
+```bash
+python -m floorplan_agent.evaluation --dataset data/evaluation_validation.json --methods agent_v1 agent all_context fixed_retrieval --output output/evaluation-validation.json
+```
+
+Three new cases on an 8 × 5 m layout cover relocated doors, room merges and ambiguous splits. They were authored after the v2 strategy was specified and are separate from the six development cases, but are still hand-authored synthetic validation cases, not an independent blinded benchmark.
+
+### Evidence-volume stress test
+
+```bash
+python -m floorplan_agent.scale_cases --counts 0 100
+python -m floorplan_agent.evaluation --dataset output/scalability/evaluation.json --output output/evaluation-scale.json
+```
+
+The generator makes no API requests. It adds seeded, reproducible irrelevant lower-room notes, preserving original evidence and expected labels. The evaluation makes paid requests (36 investigations with the defaults above); use --limit 2 for a small smoke test or --counts 0 100 500 for more volumes. The generated cases are interleaved by source case and volume; case IDs include the number of distractors. Compare individual runs at equal volumes, rather than only the combined summary. The synthetic distractors are easy to identify and mostly spatially separable; this is a stress test of evidence volume, not proof of realistic visual or retrieval performance. It intentionally retains the original geometry and does not model image tokens.
 
 ## Roadmap
 

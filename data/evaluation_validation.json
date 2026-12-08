@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "id": "validation-01",
+      "preliminary": "cases/door_and_merge/original.json",
+      "detailed": "cases/door_and_merge/door_shifted.json",
+      "evidence": "cases/door_and_merge/evidence_door_shifted.json",
+      "expected": "supported",
+      "description": "A door has been relocated within an unchanged wall."
+    },
+    {
+      "id": "validation-02",
+      "preliminary": "cases/door_and_merge/original.json",
+      "detailed": "cases/door_and_merge/merged.json",
+      "evidence": "cases/door_and_merge/evidence_merge_contradicted.json",
+      "expected": "contradicted",
+      "description": "A proposed room merge is contradicted by observations."
+    },
+    {
+      "id": "validation-03",
+      "preliminary": "cases/door_and_merge/merged.json",
+      "detailed": "cases/door_and_merge/original.json",
+      "evidence": "cases/door_and_merge/evidence_split_ambiguous.json",
+      "expected": "inconclusive",
+      "description": "A proposed split is obscured by protective sheeting."
+    }
+  ]
+}
