@@ -1,0 +1,18 @@
+{
+  "property_id": "synthetic-001",
+  "records": [
+    {
+      "id": "e03",
+      "source": "site_note",
+      "title": "Kitchen inspection",
+      "bounds": {
+        "min_x": 0,
+        "min_y": 0,
+        "max_x": 2,
+        "max_y": 1.5
+      },
+      "synthetic": true,
+      "observation": "Kitchen cabinets and sink are visible; the upper room was not inspected."
+    }
+  ]
+}

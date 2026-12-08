@@ -2,7 +2,7 @@
 
 A research prototype exploring whether an AI agent can investigate discrepancies between preliminary and detailed floor plans more effectively than a fixed workflow. Geometry calculations remain deterministic; the agent decides which evidence to investigate and when to escalate to a human reviewer.
 
-## Milestone 4 — bounded LLM investigation
+## Milestone 5 — comparative evaluation
 
 This version loads and validates synthetic floor plans, renders two revisions side by side and detects room and segment changes. It also provides read-only spatial retrieval of synthetic evidence. A read-only LLM agent now investigates the detected changes using evidence tools and submits a recommendation for human review.
 
@@ -60,15 +60,36 @@ python -m floorplan_agent.agent data/cases/added_partition/preliminary.json data
 
 The OpenAI Responses API receives only the comparison initially, then tool outputs. The model chooses one of three tools per round: search_evidence (metadata only), inspect_evidence (observations of discovered IDs), submit_conclusion (structured assessment). Python owns all geometry, input validation, evidence access, execution, and termination. Invalid calls return errors for the model to recover from. Decisive assessments require inspected evidence references; this validates provenance, not factual correctness. No files are modified by the tools. The report records tool calls and outputs, status, termination reason, token usage, request count and elapsed time. All submitted recommendations remain subject to human review. The default eight rounds include the final submission; the configurable range is 1–20. Each request is limited to 1500 output tokens, with a 30-second SDK timeout and no automatic retries. API errors and exhausted budgets yield an inconclusive report and nonzero CLI exit. An unchanged comparison skips the API.
 
-Repeat with evidence_contradicted.json or evidence_ambiguous.json; expected statuses are contradicted and inconclusive respectively. These expectations are not supplied to the model. Offline tests exercise orchestration using scripted tool calls; they do not establish actual LLM accuracy. Real API tests and comparative evaluation are the next step. The three synthetic cases are intentionally simple and do not yet establish a benefit over fixed workflows.
+Repeat with evidence_contradicted.json or evidence_ambiguous.json; expected statuses are contradicted and inconclusive respectively. These expectations are not supplied to the model. Offline tests exercise orchestration using scripted tool calls; they do not establish actual LLM accuracy. The supported scenario has also been executed successfully with gpt-4.1-mini (one live run). The comparative evaluation below is the next experiment. The three synthetic cases are intentionally simple and do not yet establish a benefit over fixed workflows.
+
+## Comparative evaluation
+
+Run the six synthetic development cases with three architectures using the same model:
+
+```bash
+python -m floorplan_agent.evaluation --limit 1
+python -m floorplan_agent.evaluation --output output/evaluation.json
+```
+
+The first command is a paid smoke test (one case, three methods); the second runs all six cases (18 investigations, at most 60 API requests with the default eight-round agent limit). Use --methods agent all_context fixed_retrieval to select methods, --repeats 3 for repeated trials, and --model to select a model. Each run records the complete report. No API calls are made by unit tests.
+
+- agent: adaptive search and inspection, bounded by the existing round limit.
+- all_context: all evidence in a single request; no retrieval decisions.
+- fixed_retrieval: predetermined spatial search around changed segments with a 0.5 m margin, followed by one request. Room-only changes fall back to all records. This is a fixed LLM workflow, not a pure rule-based semantic classifier.
+
+All approaches receive the same deterministic comparison and have access to the same underlying evidence collection, but their retrieval strategies deliberately differ. The one-shot methods can only cite provided IDs. Expected labels, case descriptions and filenames stay outside model context. The new cases include missing evidence, a contradicted doorway despite a confirmed partition, and a note recorded outside the initial region that is discoverable via a clue in a local observation. The latter uses intentionally imperfect spatial metadata to test adaptive retrieval.
+
+Accuracy uses all runs as denominator; execution failures never count as a correct inconclusive response. The report separates submitted accuracy, execution failures, unsupported approvals/rejections, unnecessary abstentions, confusion counts, requests, token usage and latency. It does not measure factual accuracy of explanations or actual financial cost. Citation validation establishes provenance only. All recommendations still require human review.
+
+These six cases share one geometry and are hand-authored development cases, not a held-out benchmark. The remote-clue case favors adaptive retrieval over a local-only fixed strategy by design; all-context is a strong control at this small scale. Do not claim general superiority from this dataset. Add varied floor plans, larger evidence sets and held-out labels before drawing broader conclusions.
 
 ## Roadmap
 
 1. Domain models and visualization (complete).
 2. Deterministic discrepancy detection and unit tests (complete).
 3. Evidence store with synthetic observations (complete); actual imagery is future work.
-4. Bounded LLM tool-calling loop with traceable conclusions and human escalation (this milestone).
-5. Evaluation against fixed workflows and direct LLM reasoning using labeled cases.
+4. Bounded LLM tool-calling loop with traceable conclusions and human escalation (complete).
+5. Evaluation against fixed workflows and direct LLM reasoning using labeled cases (implemented; comparative runs pending).
 6. Event-driven investigation of updated floor plans.
 
 Synthetic cases provide controlled ground truth for future experiments, not evidence of performance on real restoration projects.

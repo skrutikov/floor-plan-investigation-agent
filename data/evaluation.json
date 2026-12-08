@@ -1,0 +1,52 @@
+{
+  "cases": [
+    {
+      "id": "partition-01",
+      "preliminary": "cases/added_partition/preliminary.json",
+      "detailed": "cases/added_partition/detailed.json",
+      "evidence": "cases/added_partition/evidence_supported.json",
+      "expected": "supported",
+      "description": "Independent observations support the partition and door."
+    },
+    {
+      "id": "partition-02",
+      "preliminary": "cases/added_partition/preliminary.json",
+      "detailed": "cases/added_partition/detailed.json",
+      "evidence": "cases/added_partition/evidence_contradicted.json",
+      "expected": "contradicted",
+      "description": "Both additions are contradicted."
+    },
+    {
+      "id": "partition-03",
+      "preliminary": "cases/added_partition/preliminary.json",
+      "detailed": "cases/added_partition/detailed.json",
+      "evidence": "cases/added_partition/evidence_ambiguous.json",
+      "expected": "inconclusive",
+      "description": "Both features are obscured."
+    },
+    {
+      "id": "partition-04",
+      "preliminary": "cases/added_partition/preliminary.json",
+      "detailed": "cases/added_partition/detailed.json",
+      "evidence": "cases/added_partition/evidence_missing.json",
+      "expected": "inconclusive",
+      "description": "No relevant observation is available."
+    },
+    {
+      "id": "partition-05",
+      "preliminary": "cases/added_partition/preliminary.json",
+      "detailed": "cases/added_partition/detailed.json",
+      "evidence": "cases/added_partition/evidence_mixed.json",
+      "expected": "contradicted",
+      "description": "Partition is supported but doorway is contradicted."
+    },
+    {
+      "id": "partition-06",
+      "preliminary": "cases/added_partition/preliminary.json",
+      "detailed": "cases/added_partition/detailed.json",
+      "evidence": "cases/added_partition/evidence_remote_clue.json",
+      "expected": "supported",
+      "description": "A local observation points to a separate note recorded outside the initial region."
+    }
+  ]
+}

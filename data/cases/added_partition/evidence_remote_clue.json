@@ -1,0 +1,57 @@
+{
+  "property_id": "synthetic-001",
+  "records": [
+    {
+      "id": "e01",
+      "source": "photo_observation",
+      "title": "View of upper room",
+      "bounds": {
+        "min_x": 3.5,
+        "min_y": 2,
+        "max_x": 4.5,
+        "max_y": 6
+      },
+      "synthetic": true,
+      "observation": "A permanent full-height partition is visible along x=4 from y=2 to y=6. A separate inspection note at the kitchen worktop (x=1, y=1) records whether the doorway was confirmed."
+    },
+    {
+      "id": "e02",
+      "source": "photo_observation",
+      "title": "View of central opening",
+      "bounds": {
+        "min_x": 3.8,
+        "min_y": 2.8,
+        "max_x": 4.2,
+        "max_y": 4
+      },
+      "synthetic": true,
+      "observation": "Furniture blocks the proposed doorway, so this view does not establish whether an opening is present."
+    },
+    {
+      "id": "e03",
+      "source": "site_note",
+      "title": "Kitchen inspection",
+      "bounds": {
+        "min_x": 0,
+        "min_y": 0,
+        "max_x": 2,
+        "max_y": 1.5
+      },
+      "synthetic": true,
+      "observation": "Kitchen cabinets and sink are visible; the upper room was not inspected."
+    },
+    {
+      "id": "e04",
+      "source": "site_note",
+      "title": "Door inspection record stored at kitchen worktop",
+      "bounds": {
+        "min_x": 0.8,
+        "min_y": 0.8,
+        "max_x": 1.2,
+        "max_y": 1.2
+      },
+      "synthetic": true,
+      "observation": "The inspector measured a hinged door in a permanent frame on the new partition at x=4 between y=3 and y=3.8. This note was recorded at the kitchen worktop."
+    }
+  ]
+}
