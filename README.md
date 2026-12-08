@@ -1,1 +1,36 @@
-# floor-plan-investigation-agent
+# Floor Plan Investigation Agent
+
+A research prototype exploring whether an AI agent can investigate discrepancies between preliminary and detailed floor plans more effectively than a fixed workflow. Geometry calculations remain deterministic; a future agent will decide which evidence to investigate and when to escalate to a human reviewer.
+
+## Milestone 1 — domain model and visualization
+
+This version loads and validates synthetic floor plans and renders two revisions side by side. It does not yet detect discrepancies, use an LLM, or establish which revision is correct.
+
+```bash
+python -m venv .venv
+# macOS/Linux
+source .venv/bin/activate
+# Windows PowerShell alternative: .venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+python -m pytest
+python -m floorplan_agent data/cases/added_partition/preliminary.json data/cases/added_partition/detailed.json --output output/comparison.png
+```
+
+Python 3.12+ is required. The CLI writes a PNG without requiring a display or an API key.
+
+## Data convention
+
+Coordinates are planar Cartesian coordinates in metres, with a shared origin and orientation across revisions. Rooms are polygons; walls are line segments; doors are openings defined by two endpoints and a host wall ID. Walls represent centre lines, not thickness. IDs are local to each plan revision. Rooms may touch or overlap (overlap is a future investigation finding). Input validation rejects invalid polygons, zero-length segments, duplicate IDs and invalid door references or positions. Door endpoints must be within 1 micrometre of the host segment.
+
+The example represents a 6 × 6 m property. The preliminary plan has three rooms; the detailed plan has four, with the original 24 m² living room divided into a 16 m² living room and an 8 m² office. Total area stays at 36 m². These synthetic plans are not evidence of which revision is correct.
+
+## Roadmap
+
+1. Domain models and visualization (this milestone).
+2. Deterministic discrepancy detection and unit tests.
+3. Evidence store with synthetic observations, later imagery.
+4. Bounded LLM tool-calling loop with traceable conclusions and human escalation.
+5. Evaluation against fixed workflows and direct LLM reasoning using labeled cases.
+6. Event-driven investigation of updated floor plans.
+
+Synthetic cases provide controlled ground truth for future experiments, not evidence of performance on real restoration projects.

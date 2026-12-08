@@ -1,0 +1,212 @@
+{
+  "property_id": "synthetic-001",
+  "revision": "detailed",
+  "units": "m",
+  "rooms": [
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          0,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "bathroom",
+      "name": "Bathroom",
+      "polygon": [
+        [
+          3,
+          0
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          3,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "living",
+      "name": "Living room",
+      "polygon": [
+        [
+          0,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          0,
+          6
+        ]
+      ]
+    },
+    {
+      "id": "office",
+      "name": "Office",
+      "polygon": [
+        [
+          4,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "id": "south",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        6,
+        0
+      ]
+    },
+    {
+      "id": "east",
+      "start": [
+        6,
+        0
+      ],
+      "end": [
+        6,
+        6
+      ]
+    },
+    {
+      "id": "north",
+      "start": [
+        6,
+        6
+      ],
+      "end": [
+        0,
+        6
+      ]
+    },
+    {
+      "id": "west",
+      "start": [
+        0,
+        6
+      ],
+      "end": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "hall",
+      "start": [
+        0,
+        2
+      ],
+      "end": [
+        6,
+        2
+      ]
+    },
+    {
+      "id": "lower_partition",
+      "start": [
+        3,
+        0
+      ],
+      "end": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": "new_partition",
+      "start": [
+        4,
+        2
+      ],
+      "end": [
+        4,
+        6
+      ]
+    }
+  ],
+  "doors": [
+    {
+      "id": "kitchen_door",
+      "wall_id": "hall",
+      "start": [
+        1,
+        2
+      ],
+      "end": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "bathroom_door",
+      "wall_id": "hall",
+      "start": [
+        4.5,
+        2
+      ],
+      "end": [
+        5.3,
+        2
+      ]
+    },
+    {
+      "id": "office_door",
+      "wall_id": "new_partition",
+      "start": [
+        4,
+        3
+      ],
+      "end": [
+        4,
+        3.8
+      ]
+    }
+  ]
+}
