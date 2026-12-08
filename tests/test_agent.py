@@ -65,8 +65,14 @@ def test_tool_loop(case, status):
     assert report.human_review_required
     assert 'observation' not in client.requests[0]['input'][0]['content']
     assert scenario not in client.requests[0]['input'][0]['content']
-    assert 'observation' not in client.requests[1]['input'][-1]['output']
-    assert 'observation' in client.requests[2]['input'][-1]['output']
+    search_output = json.loads(client.requests[1]['input'][-1]['output'])
+    assert [record['id'] for record in search_output['records']] == ['e01', 'e02']
+    assert all('observation' not in record for record in search_output['records'])
+    for request_index, evidence_id in ((2, 'e01'), (3, 'e02')):
+        inspection_output = json.loads(client.requests[request_index]['input'][-1]['output'])
+        record = inspection_output['record']
+        assert record['id'] == evidence_id
+        assert record['observation'] == evidence.get(evidence_id).observation
     assert [t.tool for t in report.trace] == ['search_evidence', 'inspect_evidence', 'inspect_evidence', 'submit_conclusion']
 
 
