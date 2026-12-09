@@ -185,6 +185,60 @@ python -m floorplan_agent.evaluation --methods obligation_v41 small_context_v41 
 This is a narrow correction motivated by the [V4 results](docs/evaluation-v4.md),
 not a measured improvement yet. Lead extraction remains semantic and imperfect.
 
+## Event-driven execution (milestone 6)
+
+The local event publisher accepts a `floor_plan_updated` event containing
+validated snapshots of both plan revisions and evidence, plus model, strategy
+and round budget. A SHA-256 hash of canonical serialized inputs is the event
+ID. Republishing identical inputs/configuration does not enqueue another job,
+even after completion. Changes in evidence or configuration create a new event.
+The publisher is an explicit integration boundary: an external drafting
+application can call it when a revision is saved. It does not monitor file
+changes by itself.
+
+The standard-library SQLite queue stores inputs, status and the complete
+investigation report. A foreground worker polls for new jobs, atomically claims
+one, calls V4.1 (small-context routing by default), and persists the result.
+A successful inconclusive assessment is a completed job, not an execution
+failure. Failed or interrupted jobs are not automatically retried, to avoid
+unintentionally repeating billed API calls. The worker does not modify plans.
+
+Terminal A (start the worker after configuring OPENAI_API_KEY):
+
+```bash
+python -m floorplan_agent.events worker
+```
+
+Terminal B (publish an update):
+
+```bash
+python -m floorplan_agent.events publish data/cases/added_partition/preliminary.json data/cases/added_partition/detailed.json data/cases/added_partition/evidence_remote_clue.json
+python -m floorplan_agent.events list
+```
+
+Copy the event ID from the publisher or list:
+
+```bash
+python -m floorplan_agent.events show EVENT_ID
+```
+
+Publish the same command again: `enqueued: false`; no duplicate job or API
+request should result. Stop the worker with Ctrl+C. For batch/manual testing,
+`python -m floorplan_agent.events worker --once` handles at most one queued job.
+All commands use `output/events.sqlite3` unless `--db PATH` precedes the
+subcommand. Publishing, listing and tests do not make API requests.
+
+For failed jobs, inspect the report first, then explicitly retry with
+`python -m floorplan_agent.events retry EVENT_ID`. If a worker crashed while a
+job was running, verify the previous worker has stopped before issuing
+`python -m floorplan_agent.events recover EVENT_ID --worker-stopped` followed by
+retry. The attempt counter prevents an obsolete worker from overwriting a
+newer attempt's result. It cannot guarantee exactly-once remote API execution
+across a crash between the API request and database commit. No automatic
+retries, broker, distributed worker supervision, revision ordering or file
+watcher are implemented. The SQLite database includes evidence and reports;
+keep it local and protect it as sensitive data in a real deployment.
+
 ## Roadmap
 
 1. Domain models and visualization (complete).
@@ -195,6 +249,7 @@ not a measured improvement yet. Lead extraction remains semantic and imperfect.
    - 5.1 Budget-aware agent optimization (comparative runs measured).
    - 5.2 Hybrid architecture and compact context (comparative runs measured).
    - 5.3 Obligation-driven investigation (comparative runs measured; V4.1 correction implemented).
-6. Event-driven investigation of updated floor plans.
+6. Event-driven investigation of updated floor plans (implemented; verification pending).
+7. Portfolio documentation and final evaluation.
 
 Synthetic cases provide controlled ground truth for future experiments, not evidence of performance on real restoration projects.
