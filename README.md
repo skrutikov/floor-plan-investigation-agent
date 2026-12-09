@@ -2,7 +2,7 @@
 
 A research prototype exploring whether an AI agent can investigate discrepancies between preliminary and detailed floor plans more effectively than a fixed workflow. Geometry calculations remain deterministic; the agent decides which evidence to investigate and when to escalate to a human reviewer.
 
-## Milestone 5.2 — hybrid investigation and compact context
+## Milestone 5.3 — obligation-driven investigation
 
 This version loads and validates synthetic floor plans, renders two revisions side by side and detects room and segment changes. It also provides read-only spatial retrieval of synthetic evidence. A read-only LLM agent now investigates the detected changes using evidence tools and submits a recommendation for human review.
 
@@ -140,6 +140,31 @@ python -m floorplan_agent.evaluation --dataset output/scalability/evaluation.jso
 
 Do not infer correctness of individual findings from a correct aggregate label. A decisive first pass can miss remote contradictory evidence; the routing is an experimental trade-off rather than a guarantee of completeness. All cases still use synthetic textual evidence. See [V2 evaluation](docs/evaluation-v2.md) for the motivation.
 
+## Obligation-driven investigation (milestone 5.3)
+
+The prior experiments found that V3 and Hybrid saved tokens but repeatedly stopped without following a remote doorway clue. V3 also omitted a search around a relocated door. See [V3 results](docs/evaluation-v3.md).
+
+Two new opt-in evaluation methods preserve all earlier baselines:
+- `obligation`: deterministic initial queries per room and segment change, bounded batches of full observations, and model-generated findings plus an explicit review of each newly exposed observation for actionable spatial references.
+- `small_context`: the same assessment protocol with all observations supplied upfront when the collection has at most eight records and the serialized store is at most 16,000 UTF-8 bytes; otherwise it uses the obligation strategy. The byte limit is a heuristic, not a token budget.
+
+Room queries use the bounding box of affected old/new polygons; segment queries use a 0.5 m margin. Python interleaves initial candidate lists, deduplicates IDs, and supplies at most eight new observations per API round. Previously exposed observations remain available in compact state. Each model assessment must cover every change and review every new record exactly once. A spatial lead cites an inspected source using an exact quotation, a change ID, a bounding box and optional source filter. Python executes the read-only query with a 0.5 m margin, prioritizes newly discovered candidates, and defers final submission until the registered backlog is empty. Duplicate queries are skipped. Unresolved backlog at the API limit is an explicit round-limit failure, not a successful abstention. There is no separate API call merely to execute a lead.
+
+This enforces execution of **declared** leads, not discovery of every possible semantic reference. A quote verifies provenance, not that the extracted coordinates are correct. Nonspatial references and unmentioned remote evidence may still be missed. Full-context size grows with inspected records, and local bounding boxes may include irrelevant records. These are bounded synthetic experiments, not production coverage guarantees.
+
+The dataset now includes hand-labeled relevant observation IDs for all nine scenarios. The evaluation reports mean evidence exposure recall and the fraction of labeled nonempty runs with full exposure; this measures availability of full observations, not proof that the model read or correctly interpreted them. Empty/missing labels are excluded. Gold IDs never enter model context; generated noise cases inherit the same labels.
+
+```bash
+python -m pytest
+python -m floorplan_agent.obligations data/cases/added_partition/preliminary.json data/cases/added_partition/detailed.json data/cases/added_partition/evidence_remote_clue.json
+python -m floorplan_agent.evaluation --methods obligation small_context --repeats 3 --output output/evaluation-obligations.json
+python -m floorplan_agent.evaluation --dataset data/evaluation_validation.json --methods obligation small_context --output output/evaluation-validation-obligations.json
+python -m floorplan_agent.scale_cases --counts 0 100
+python -m floorplan_agent.evaluation --dataset output/scalability/evaluation.json --methods obligation small_context --output output/evaluation-scale-obligations.json
+```
+
+All live commands make paid API requests. Add earlier methods to --methods for a fresh controlled comparison; saved earlier runs are a historical baseline, not a paired live rerun. Unit tests use scripted responses and do not establish model accuracy.
+
 ## Roadmap
 
 1. Domain models and visualization (complete).
@@ -148,7 +173,8 @@ Do not infer correctness of individual findings from a correct aggregate label. 
 4. Bounded LLM tool-calling loop with traceable conclusions and human escalation (complete).
 5. Evaluation against fixed workflows and direct LLM reasoning using labeled cases (baseline measured).
    - 5.1 Budget-aware agent optimization (comparative runs measured).
-   - 5.2 Hybrid architecture and compact context (implemented; evaluation pending).
+   - 5.2 Hybrid architecture and compact context (comparative runs measured).
+   - 5.3 Obligation-driven investigation (implemented; evaluation pending).
 6. Event-driven investigation of updated floor plans.
 
 Synthetic cases provide controlled ground truth for future experiments, not evidence of performance on real restoration projects.

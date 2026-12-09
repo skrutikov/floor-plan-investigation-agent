@@ -16,9 +16,10 @@ from .detector import Comparison, compare_plans
 from .evidence import Bounds, EvidenceStore, load_evidence
 from .models import Model, load_plan
 from .hybrid import StructuredInvestigation, investigate_v3
+from .obligations import ObligationReport, investigate_obligations
 
-Method = Literal['agent', 'all_context', 'fixed_retrieval', 'agent_v1', 'agent_v3', 'hybrid']
-METHODS = ('agent', 'all_context', 'fixed_retrieval', 'agent_v1', 'agent_v3', 'hybrid')
+Method = Literal['agent', 'all_context', 'fixed_retrieval', 'agent_v1', 'agent_v3', 'hybrid', 'obligation', 'small_context']
+METHODS = ('agent', 'all_context', 'fixed_retrieval', 'agent_v1', 'agent_v3', 'hybrid', 'obligation', 'small_context')
 DEFAULT_METHODS = ('agent', 'all_context', 'fixed_retrieval')
 LABELS = ('supported', 'contradicted', 'inconclusive')
 
@@ -41,6 +42,7 @@ class EvalCase(Model):
     evidence: str
     expected: Literal['supported', 'contradicted', 'inconclusive']
     description: str
+    gold_evidence_ids: tuple[str, ...] | None = None
 
 
 class Dataset(Model):
@@ -52,7 +54,15 @@ class EvalRun(Model):
     repeat: int
     method: Method
     expected: Literal['supported', 'contradicted', 'inconclusive']
-    report: StructuredInvestigation | Investigation
+    report: ObligationReport | StructuredInvestigation | Investigation
+    gold_evidence_ids: tuple[str, ...] | None = None
+
+    @property
+    def evidence_recall(self) -> float | None:
+        if not self.gold_evidence_ids:
+            return None
+        gold = set(self.gold_evidence_ids)
+        return len(gold & exposed_evidence(self.report)) / len(gold)
 
     @property
     def correct(self) -> bool:
@@ -136,6 +146,21 @@ def one_shot(comparison: Comparison, evidence: EvidenceStore, client, *,
     return result(conclusion.status, conclusion.explanation, 'submitted', conclusion.evidence_ids)
 
 
+def exposed_evidence(report: Investigation) -> set[str]:
+    """Full observations made available, not proof the LLM read or used them."""
+    if isinstance(report, ObligationReport):
+        return set(report.exposed_ids)
+    ids = set()
+    for entry in report.trace:
+        if entry.tool in ('all_context', 'fixed_retrieval', 'initial_retrieval'):
+            ids.update(entry.result.get('record_ids', ()))
+        elif entry.tool == 'inspect_evidence' and 'record' in entry.result:
+            ids.add(entry.result['record']['id'])
+        elif entry.tool == 'inspect_batch':
+            ids.update(r['id'] for r in entry.result.get('records', ()))
+    return ids
+
+
 def summarize(runs: list[EvalRun]) -> dict:
     summary = {}
     for method in METHODS:
@@ -164,8 +189,13 @@ def summarize(runs: list[EvalRun]) -> dict:
             'mean_output_tokens': mean(r.report.output_tokens for r in rows),
             'mean_elapsed_seconds': mean(r.report.elapsed_seconds for r in rows),
         }
-        if method in ('agent_v3', 'hybrid'):
+        if method in ('agent_v3', 'hybrid', 'obligation', 'small_context'):
             summary[method]['routes'] = dict(Counter(r.report.route for r in rows))
+        recalls = [r.evidence_recall for r in rows if r.evidence_recall is not None]
+        if recalls:
+            summary[method]['mean_evidence_recall'] = mean(recalls)
+            summary[method]['complete_evidence_exposure'] = sum(v == 1 for v in recalls) / len(recalls)
+            summary[method]['evidence_recall_runs'] = len(recalls)
     return summary
 
 
@@ -181,11 +211,17 @@ def run_evaluation(dataset_path: Path, client, *, methods=DEFAULT_METHODS, repea
     base = dataset_path.parent
     runs = []
     for case in dataset.cases[:limit]:
-        comparison = compare_plans(load_plan(base / case.preliminary), load_plan(base / case.detailed))
+        before, after = load_plan(base / case.preliminary), load_plan(base / case.detailed)
+        comparison = compare_plans(before, after)
         evidence = load_evidence(base / case.evidence, comparison.property_id)
+        if case.gold_evidence_ids is not None and not set(case.gold_evidence_ids) <= {r.id for r in evidence.records}:
+            raise ValueError(f'Unknown gold evidence IDs in case {case.id}')
         for repeat in range(1, repeats + 1):
             for method in methods:
-                if method in ('agent_v3', 'hybrid'):
+                if method in ('obligation', 'small_context'):
+                    report = investigate_obligations(before, after, evidence, client, strategy=method,
+                                                      model=model, max_rounds=max_rounds)
+                elif method in ('agent_v3', 'hybrid'):
                     report = investigate_v3(comparison, evidence, client, strategy=method,
                                             model=model, max_rounds=max_rounds)
                 elif method in ('agent', 'agent_v1'):
@@ -194,7 +230,8 @@ def run_evaluation(dataset_path: Path, client, *, methods=DEFAULT_METHODS, repea
                 else:
                     report = one_shot(comparison, evidence, client, method=method, model=model)
                 runs.append(EvalRun(case_id=case.id, repeat=repeat, method=method,
-                                    expected=case.expected, report=report))
+                                    expected=case.expected, report=report,
+                                    gold_evidence_ids=case.gold_evidence_ids))
     return runs
 
 

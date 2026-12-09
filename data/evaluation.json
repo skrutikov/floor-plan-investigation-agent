@@ -6,7 +6,11 @@
       "detailed": "cases/added_partition/detailed.json",
       "evidence": "cases/added_partition/evidence_supported.json",
       "expected": "supported",
-      "description": "Independent observations support the partition and door."
+      "description": "Independent observations support the partition and door.",
+      "gold_evidence_ids": [
+        "e01",
+        "e02"
+      ]
     },
     {
       "id": "partition-02",
@@ -14,7 +18,11 @@
       "detailed": "cases/added_partition/detailed.json",
       "evidence": "cases/added_partition/evidence_contradicted.json",
       "expected": "contradicted",
-      "description": "Both additions are contradicted."
+      "description": "Both additions are contradicted.",
+      "gold_evidence_ids": [
+        "e01",
+        "e02"
+      ]
     },
     {
       "id": "partition-03",
@@ -22,7 +30,11 @@
       "detailed": "cases/added_partition/detailed.json",
       "evidence": "cases/added_partition/evidence_ambiguous.json",
       "expected": "inconclusive",
-      "description": "Both features are obscured."
+      "description": "Both features are obscured.",
+      "gold_evidence_ids": [
+        "e01",
+        "e02"
+      ]
     },
     {
       "id": "partition-04",
@@ -30,7 +42,8 @@
       "detailed": "cases/added_partition/detailed.json",
       "evidence": "cases/added_partition/evidence_missing.json",
       "expected": "inconclusive",
-      "description": "No relevant observation is available."
+      "description": "No relevant observation is available.",
+      "gold_evidence_ids": []
     },
     {
       "id": "partition-05",
@@ -38,7 +51,11 @@
       "detailed": "cases/added_partition/detailed.json",
       "evidence": "cases/added_partition/evidence_mixed.json",
       "expected": "contradicted",
-      "description": "Partition is supported but doorway is contradicted."
+      "description": "Partition is supported but doorway is contradicted.",
+      "gold_evidence_ids": [
+        "e01",
+        "e02"
+      ]
     },
     {
       "id": "partition-06",
@@ -46,7 +63,12 @@
       "detailed": "cases/added_partition/detailed.json",
       "evidence": "cases/added_partition/evidence_remote_clue.json",
       "expected": "supported",
-      "description": "A local observation points to a separate note recorded outside the initial region."
+      "description": "A local observation points to a separate note recorded outside the initial region.",
+      "gold_evidence_ids": [
+        "e01",
+        "e02",
+        "e04"
+      ]
     }
   ]
 }
