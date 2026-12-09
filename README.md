@@ -2,7 +2,7 @@
 
 A research prototype exploring whether an AI agent can investigate discrepancies between preliminary and detailed floor plans more effectively than a fixed workflow. Geometry calculations remain deterministic; the agent decides which evidence to investigate and when to escalate to a human reviewer.
 
-## Milestone 5.1 — budget-aware investigation
+## Milestone 5.2 — hybrid investigation and compact context
 
 This version loads and validates synthetic floor plans, renders two revisions side by side and detects room and segment changes. It also provides read-only spatial retrieval of synthetic evidence. A read-only LLM agent now investigates the detected changes using evidence tools and submits a recommendation for human review.
 
@@ -116,6 +116,30 @@ python -m floorplan_agent.evaluation --dataset output/scalability/evaluation.jso
 
 The generator makes no API requests. It adds seeded, reproducible irrelevant lower-room notes, preserving original evidence and expected labels. The evaluation makes paid requests (36 investigations with the defaults above); use --limit 2 for a small smoke test or --counts 0 100 500 for more volumes. The generated cases are interleaved by source case and volume; case IDs include the number of distractors. Compare individual runs at equal volumes, rather than only the combined summary. The synthetic distractors are easy to identify and mostly spatially separable; this is a stress test of evidence volume, not proof of realistic visual or retrieval performance. It intentionally retains the original geometry and does not model image tokens.
 
+## Hybrid investigation (milestone 5.2)
+
+V1 and V2 remain unchanged. The new methods are opt-in: **agent_v3** uses compact state and per-change findings from the beginning; **hybrid** first retrieves local evidence deterministically and asks for a one-shot structured assessment. A decisive first pass ends the investigation. An inconclusive first pass escalates and reuses inspected evidence and preliminary findings. No local evidence or more than eight local matches routes directly to adaptive investigation. Errors are reported, not silently counted as valid abstentions.
+
+V3 searches return at most eight metadata records per page, with a total and next offset. The model can inspect up to four discovered unread records per call. Repeated pages and inspections are rejected. Each request is a fresh state snapshot with inspected observations, unread metadata, compact query progress and the previous error; raw historic tool results are retained in the audit trace but not replayed. Full inspected text remains available once per request. This bounds result counts, not arbitrary text length or exact token consumption. The shared max-rounds budget includes the fixed assessment, if used, and reserves the final adaptive round for submission.
+
+Each room or segment change gets a unique report-local ID and must receive exactly one confirmed, contradicted or unknown finding with an explanation. Decisive findings require inspected evidence citations. Python aggregates: any contradicted -> contradicted; all confirmed -> supported; otherwise inconclusive. This prevents inconsistent aggregate labels, not semantic mistakes in individual assessments. Human review remains mandatory.
+
+```bash
+python -m pytest
+python -m floorplan_agent.hybrid data/cases/added_partition/preliminary.json data/cases/added_partition/detailed.json data/cases/added_partition/evidence_remote_clue.json
+python -m floorplan_agent.evaluation --methods agent agent_v3 hybrid --repeats 3 --output output/evaluation-v3-hybrid.json
+```
+
+The evaluation preserves structured findings and route counts. The default methods remain unchanged for reproducibility. Compare agent (V2), agent_v3 and hybrid to distinguish the combined structured/compact redesign from routing. The comparison is not an isolated ablation of every optimization. Use the same model, dataset and budget. All live evaluations are billable; offline tests are not.
+
+```bash
+python -m floorplan_agent.evaluation --dataset data/evaluation_validation.json --methods agent_v3 hybrid fixed_retrieval all_context --output output/evaluation-validation-v3.json
+python -m floorplan_agent.scale_cases --counts 0 100
+python -m floorplan_agent.evaluation --dataset output/scalability/evaluation.json --methods agent agent_v3 hybrid fixed_retrieval all_context --output output/evaluation-scale-v3.json
+```
+
+Do not infer correctness of individual findings from a correct aggregate label. A decisive first pass can miss remote contradictory evidence; the routing is an experimental trade-off rather than a guarantee of completeness. All cases still use synthetic textual evidence. See [V2 evaluation](docs/evaluation-v2.md) for the motivation.
+
 ## Roadmap
 
 1. Domain models and visualization (complete).
@@ -123,7 +147,8 @@ The generator makes no API requests. It adds seeded, reproducible irrelevant low
 3. Evidence store with synthetic observations (complete); actual imagery is future work.
 4. Bounded LLM tool-calling loop with traceable conclusions and human escalation (complete).
 5. Evaluation against fixed workflows and direct LLM reasoning using labeled cases (baseline measured).
-   - 5.1 Budget-aware agent optimization (implemented; comparative verification pending).
+   - 5.1 Budget-aware agent optimization (comparative runs measured).
+   - 5.2 Hybrid architecture and compact context (implemented; evaluation pending).
 6. Event-driven investigation of updated floor plans.
 
 Synthetic cases provide controlled ground truth for future experiments, not evidence of performance on real restoration projects.

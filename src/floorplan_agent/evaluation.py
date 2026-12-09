@@ -15,9 +15,10 @@ from .agent import DEFAULT_MODEL, TOOLS, Conclusion, Investigation, TraceEntry, 
 from .detector import Comparison, compare_plans
 from .evidence import Bounds, EvidenceStore, load_evidence
 from .models import Model, load_plan
+from .hybrid import StructuredInvestigation, investigate_v3
 
-Method = Literal['agent', 'all_context', 'fixed_retrieval', 'agent_v1']
-METHODS = ('agent', 'all_context', 'fixed_retrieval', 'agent_v1')
+Method = Literal['agent', 'all_context', 'fixed_retrieval', 'agent_v1', 'agent_v3', 'hybrid']
+METHODS = ('agent', 'all_context', 'fixed_retrieval', 'agent_v1', 'agent_v3', 'hybrid')
 DEFAULT_METHODS = ('agent', 'all_context', 'fixed_retrieval')
 LABELS = ('supported', 'contradicted', 'inconclusive')
 
@@ -51,7 +52,7 @@ class EvalRun(Model):
     repeat: int
     method: Method
     expected: Literal['supported', 'contradicted', 'inconclusive']
-    report: Investigation
+    report: StructuredInvestigation | Investigation
 
     @property
     def correct(self) -> bool:
@@ -163,6 +164,8 @@ def summarize(runs: list[EvalRun]) -> dict:
             'mean_output_tokens': mean(r.report.output_tokens for r in rows),
             'mean_elapsed_seconds': mean(r.report.elapsed_seconds for r in rows),
         }
+        if method in ('agent_v3', 'hybrid'):
+            summary[method]['routes'] = dict(Counter(r.report.route for r in rows))
     return summary
 
 
@@ -182,9 +185,14 @@ def run_evaluation(dataset_path: Path, client, *, methods=DEFAULT_METHODS, repea
         evidence = load_evidence(base / case.evidence, comparison.property_id)
         for repeat in range(1, repeats + 1):
             for method in methods:
-                report = (investigate(comparison, evidence, client, model=model, max_rounds=max_rounds,
-                                      policy='v1' if method == 'agent_v1' else 'v2')
-                          if method in ('agent', 'agent_v1') else one_shot(comparison, evidence, client, method=method, model=model))
+                if method in ('agent_v3', 'hybrid'):
+                    report = investigate_v3(comparison, evidence, client, strategy=method,
+                                            model=model, max_rounds=max_rounds)
+                elif method in ('agent', 'agent_v1'):
+                    report = investigate(comparison, evidence, client, model=model, max_rounds=max_rounds,
+                                         policy='v1' if method == 'agent_v1' else 'v2')
+                else:
+                    report = one_shot(comparison, evidence, client, method=method, model=model)
                 runs.append(EvalRun(case_id=case.id, repeat=repeat, method=method,
                                     expected=case.expected, report=report))
     return runs
