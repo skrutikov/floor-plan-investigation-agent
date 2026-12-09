@@ -67,6 +67,7 @@ class ObligationReport(Investigation):
     coverage: dict[str, int]
     exposed_ids: tuple[str, ...]
     pending_ids: tuple[str, ...]
+    unreviewed_ids: tuple[str, ...]
     lead_log: tuple[dict, ...]
 
 
@@ -183,7 +184,8 @@ def investigate_obligations(before: FloorPlan, after: FloorPlan, evidence: Evide
             human_review_required=status != 'no_changes', trace=tuple(trace), requests=requests,
             input_tokens=input_tokens, output_tokens=output_tokens, elapsed_seconds=perf_counter()-start,
             coverage={k: len(v) for k,v in coverage.items()}, exposed_ids=tuple(sorted(exposed)),
-            pending_ids=tuple(pending), lead_log=tuple(lead_log))
+            pending_ids=tuple(pending), unreviewed_ids=tuple(sorted(set(inspected) - reviewed)),
+            lead_log=tuple(lead_log))
 
     if not changes:
         route = 'no_changes'

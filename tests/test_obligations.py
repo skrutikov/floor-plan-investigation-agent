@@ -179,3 +179,15 @@ def test_evidence_recall(case):
     assert isinstance(EvalRun.model_validate(run.model_dump()).report,type(report))
     assert set(exposed_evidence(report)) >= {'e01','e02','e04'}
     assert run.model_copy(update={'gold_evidence_ids': ()}).evidence_recall is None
+
+
+def test_invalid_last_assessment_preserves_unreviewed_obligations(case):
+    def invalid(s):
+        args = assessment(s)
+        args['reviews'] = []
+        return args
+    report = investigate_obligations(*case, Client(invalid), max_rounds=1)
+    assert report.termination == 'round_limit'
+    assert report.completion == 'budget_exhausted'
+    assert set(report.unreviewed_ids) == {'e01', 'e02'}
+    assert report.pending_ids == ()
