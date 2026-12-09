@@ -18,8 +18,8 @@ from .models import Model, load_plan
 from .hybrid import StructuredInvestigation, investigate_v3
 from .obligations import ObligationReport, investigate_obligations
 
-Method = Literal['agent', 'all_context', 'fixed_retrieval', 'agent_v1', 'agent_v3', 'hybrid', 'obligation', 'small_context']
-METHODS = ('agent', 'all_context', 'fixed_retrieval', 'agent_v1', 'agent_v3', 'hybrid', 'obligation', 'small_context')
+Method = Literal['agent', 'all_context', 'fixed_retrieval', 'agent_v1', 'agent_v3', 'hybrid', 'obligation', 'small_context', 'obligation_v41', 'small_context_v41']
+METHODS = ('agent', 'all_context', 'fixed_retrieval', 'agent_v1', 'agent_v3', 'hybrid', 'obligation', 'small_context', 'obligation_v41', 'small_context_v41')
 DEFAULT_METHODS = ('agent', 'all_context', 'fixed_retrieval')
 LABELS = ('supported', 'contradicted', 'inconclusive')
 
@@ -189,7 +189,7 @@ def summarize(runs: list[EvalRun]) -> dict:
             'mean_output_tokens': mean(r.report.output_tokens for r in rows),
             'mean_elapsed_seconds': mean(r.report.elapsed_seconds for r in rows),
         }
-        if method in ('agent_v3', 'hybrid', 'obligation', 'small_context'):
+        if method in ('agent_v3', 'hybrid', 'obligation', 'small_context', 'obligation_v41', 'small_context_v41'):
             summary[method]['routes'] = dict(Counter(r.report.route for r in rows))
         recalls = [r.evidence_recall for r in rows if r.evidence_recall is not None]
         if recalls:
@@ -218,7 +218,7 @@ def run_evaluation(dataset_path: Path, client, *, methods=DEFAULT_METHODS, repea
             raise ValueError(f'Unknown gold evidence IDs in case {case.id}')
         for repeat in range(1, repeats + 1):
             for method in methods:
-                if method in ('obligation', 'small_context'):
+                if method in ('obligation', 'small_context', 'obligation_v41', 'small_context_v41'):
                     report = investigate_obligations(before, after, evidence, client, strategy=method,
                                                       model=model, max_rounds=max_rounds)
                 elif method in ('agent_v3', 'hybrid'):

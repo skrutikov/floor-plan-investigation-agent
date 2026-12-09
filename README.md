@@ -165,6 +165,26 @@ python -m floorplan_agent.evaluation --dataset output/scalability/evaluation.jso
 
 All live commands make paid API requests. Add earlier methods to --methods for a fresh controlled comparison; saved earlier runs are a historical baseline, not a paired live rerun. Unit tests use scripted responses and do not establish model accuracy.
 
+## V4.1: partial response acceptance
+
+The original V4 methods remain unchanged. The new `obligation_v41` and
+`small_context_v41` methods independently validate findings and individual
+reviews. Valid new reviews survive omitted or invalid sibling reviews and
+invalid findings. Missing reviews remain obligations; already accepted reviews
+are ignored. New and reviewed observations are separated in the model context.
+A final assessment requires valid findings for the current context and no
+remaining obligations. When every observation in the finite store is already
+available, the model submits findings alone; lead discovery cannot retrieve
+anything new. The individual obligations CLI defaults to small_context_v41.
+
+```bash
+python -m pytest
+python -m floorplan_agent.evaluation --methods obligation_v41 small_context_v41 --repeats 3 --output output/evaluation-v41.json
+```
+
+This is a narrow correction motivated by the [V4 results](docs/evaluation-v4.md),
+not a measured improvement yet. Lead extraction remains semantic and imperfect.
+
 ## Roadmap
 
 1. Domain models and visualization (complete).
@@ -174,7 +194,7 @@ All live commands make paid API requests. Add earlier methods to --methods for a
 5. Evaluation against fixed workflows and direct LLM reasoning using labeled cases (baseline measured).
    - 5.1 Budget-aware agent optimization (comparative runs measured).
    - 5.2 Hybrid architecture and compact context (comparative runs measured).
-   - 5.3 Obligation-driven investigation (implemented; evaluation pending).
+   - 5.3 Obligation-driven investigation (comparative runs measured; V4.1 correction implemented).
 6. Event-driven investigation of updated floor plans.
 
 Synthetic cases provide controlled ground truth for future experiments, not evidence of performance on real restoration projects.

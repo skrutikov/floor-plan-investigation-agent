@@ -20,7 +20,7 @@ from .models import FloorPlan, Model, load_plan
 BATCH_LIMIT = 8
 SMALL_CONTEXT_BYTES = 16000
 MAX_LEADS_PER_RECORD = 4
-Strategy = Literal['obligation', 'small_context']
+Strategy = Literal['obligation', 'small_context', 'obligation_v41', 'small_context_v41']
 
 POLICY = INSTRUCTIONS.split('Follow concrete relevant references')[0] + """
 You must assess every change and review every ID in unreviewed_ids exactly once.
@@ -40,6 +40,20 @@ The application will execute the leads, inspect additional candidates in bounded
 batches, and ask for updated findings. Do not select an overall status.
 If a referenced record cannot be located spatially, explain that limitation
 in the relevant finding. All conclusions require human review.
+"""
+
+
+POLICY_V41 = POLICY + """
+Review ONLY records in new_records; reviewed_records are context for findings,
+not targets for reviews. Return one review per new ID, including empty leads.
+A lead must explicitly refer to ANOTHER evidence record (e.g. a separate note
+or photograph), not merely describe the location of a physical feature.
+A wall or door observed at coordinates is direct evidence, not a lead.
+If the observation does not reference another record, return an empty leads list.
+"""
+COMPLETE_POLICY = INSTRUCTIONS.split('Follow concrete relevant references')[0] + """
+All available observations are supplied. Assess every change using these records.
+No retrieval or review output is required. Submit findings only.
 """
 
 
@@ -89,6 +103,40 @@ ASSESS = _tool('assess_and_extract_leads', 'Assess every change and review each 
                     'evidence_id': {'type': 'string'},
                     'leads': {'type': 'array', 'items': LEAD_SCHEMA},
                 })}})
+
+
+def partial_reviews(raw, changes, inspected, unreviewed):
+    """Retain independently valid new reviews; omissions remain obligations."""
+    if not isinstance(raw, list):
+        return (), ['reviews must be an array']
+    accepted, errors = [], []
+    counts = {}
+    for item in raw:
+        if isinstance(item, dict) and isinstance(item.get('evidence_id'), str):
+            id = item['evidence_id']
+            counts[id] = counts.get(id, 0) + 1
+    for item in raw:
+        try:
+            review = RecordReview.model_validate(item)
+            id = review.evidence_id
+            if id not in inspected:
+                raise ValueError('Unknown review ID')
+            if id not in unreviewed:
+                continue  # Previously accepted reviews cannot register leads again.
+            if counts[id] != 1:
+                raise ValueError(f'Duplicate review: {id}')
+            for lead in review.leads:
+                if lead.change_id not in changes:
+                    raise ValueError('Unknown lead change ID')
+                if not lead.quote.strip() or lead.quote not in inspected[id]['observation']:
+                    raise ValueError('Lead quote must occur verbatim in its source observation')
+            accepted.append(review)
+        except (ValidationError, ValueError) as exc:
+            errors.append(str(exc))
+    missing = unreviewed - {r.evidence_id for r in accepted}
+    if missing:
+        errors.append(f'Missing valid reviews: {sorted(missing)}')
+    return tuple(accepted), errors
 
 
 def bounds_for(coords) -> Bounds:
@@ -146,8 +194,9 @@ def investigate_obligations(before: FloorPlan, after: FloorPlan, evidence: Evide
                             strategy: Strategy = 'obligation', model: str = DEFAULT_MODEL,
                             max_rounds: int = 8) -> ObligationReport:
     """The model proposes leads; Python executes queries and enforces the backlog."""
-    if strategy not in ('obligation', 'small_context') or not 1 <= max_rounds <= 20:
+    if strategy not in ('obligation', 'small_context', 'obligation_v41', 'small_context_v41') or not 1 <= max_rounds <= 20:
         raise ValueError('Invalid strategy or max_rounds')
+    revised = strategy.endswith('_v41')
     start = perf_counter()
     comparison = compare_plans(before, after)
     coverage = initial_coverage(comparison, before, after, evidence)
@@ -164,7 +213,7 @@ def investigate_obligations(before: FloorPlan, after: FloorPlan, evidence: Evide
     requests = input_tokens = output_tokens = 0
 
     initial = interleave_candidates(coverage)
-    if strategy == 'small_context' and len(evidence.records) <= BATCH_LIMIT:
+    if strategy in ('small_context', 'small_context_v41') and len(evidence.records) <= BATCH_LIMIT:
         size = len(evidence.model_dump_json().encode('utf-8'))
         if size <= SMALL_CONTEXT_BYTES:
             initial = tuple(sorted(r.id for r in evidence.records))
@@ -198,7 +247,7 @@ def investigate_obligations(before: FloorPlan, after: FloorPlan, evidence: Evide
     while requests < max_rounds:
         # A local read is not an API call. Only one bounded batch is added per request.
         # Retry invalid responses without expanding the snapshot further.
-        if last_error is None:
+        if last_error is None or revised:
             batch = [pending.popleft() for _ in range(min(BATCH_LIMIT, len(pending)))]
             for id in batch:
                 inspected[id] = evidence.get(id).model_dump(mode='json')
@@ -216,12 +265,26 @@ def investigate_obligations(before: FloorPlan, after: FloorPlan, evidence: Evide
             'rounds_remaining_including_this': max_rounds-requests,
             'last_error': last_error,
         }
+        # If all observations are already present, no discovery is possible.
+        complete_context = revised and len(inspected) == len(evidence.records)
+        policy = POLICY
+        tool = ASSESS
+        if revised:
+            snapshot.pop('inspected_records')
+            snapshot['new_records'] = [inspected[id] for id in sorted(unreviewed)]
+            snapshot['reviewed_records'] = [inspected[id] for id in sorted(reviewed)]
+            policy = POLICY_V41
+            if complete_context:
+                from .hybrid import SUBMIT
+                tool, policy = SUBMIT, COMPLETE_POLICY
+                snapshot = {'changes': changes, 'inspected_records': list(inspected.values()),
+                            'last_error': last_error}
         requests += 1
         try:
             response = client.responses.create(
-                model=model, instructions=POLICY,
+                model=model, instructions=policy,
                 input=[{'role': 'user', 'content': json.dumps(snapshot, ensure_ascii=False, separators=(',', ':'))}],
-                tools=[ASSESS], tool_choice='required', parallel_tool_calls=False,
+                tools=[tool], tool_choice='required', parallel_tool_calls=False,
                 store=False, max_output_tokens=3500)
         except OpenAIError as exc:
             return finish('api_error', 'execution_error', f'API request failed: {type(exc).__name__}.')
@@ -232,24 +295,54 @@ def investigate_obligations(before: FloorPlan, after: FloorPlan, evidence: Evide
         exposed.update(inspected)
         calls = [item for item in response.output if item.type == 'function_call']
         if (getattr(response, 'status', None) != 'completed' or len(calls) != 1
-                or calls[0].name != ASSESS['name']):
+                or calls[0].name != tool['name']):
             return finish('invalid_response', 'execution_error', 'Expected one completed assessment call.')
         call = calls[0]
-        try:
-            assessment = Assessment.model_validate_json(call.arguments)
-            candidate = validate_assessment(assessment, changes, inspected, unreviewed)
-        except (ValidationError, ValueError) as exc:
-            last_error = str(exc)
+        if revised:
+            errors = []
+            reviews = ()
+            candidate = None
+            try:
+                raw = json.loads(call.arguments)
+                if not isinstance(raw, dict):
+                    raise ValueError('Expected an assessment object')
+                try:
+                    candidate = validate_findings(Submission.model_validate({'findings': raw.get('findings')}),
+                                                  changes, set(inspected))
+                except (ValidationError, ValueError) as exc:
+                    errors.append(str(exc))
+                if not complete_context:
+                    reviews, review_errors = partial_reviews(raw.get('reviews'), changes, inspected, unreviewed)
+                    errors.extend(review_errors)
+            except ValueError as exc:
+                errors.append(str(exc))
+            if candidate is not None:
+                findings = candidate
+            reviewed.update(r.evidence_id for r in reviews)
+            if complete_context and candidate is not None:
+                reviewed.update(inspected)  # No undiscovered records remain in this finite store.
+            last_error = '; '.join(errors) if errors else None
             trace.append(TraceEntry(round=requests, tool=call.name, arguments=call.arguments,
-                                    result={'error': last_error}))
-            continue
-        last_error = None
-        findings = candidate
-        reviewed.update(unreviewed)
-        trace.append(TraceEntry(round=requests, tool=call.name, arguments=call.arguments,
-                                result={'accepted_as_assessment': True,
-                                        'provisional_status': aggregate_status(findings)}))
-        for review in assessment.reviews:
+                                    result={'accepted_as_assessment': candidate is not None,
+                                            'accepted_review_ids': [r.evidence_id for r in reviews],
+                                            'errors': errors}))
+        else:
+            try:
+                assessment = Assessment.model_validate_json(call.arguments)
+                candidate = validate_assessment(assessment, changes, inspected, unreviewed)
+            except (ValidationError, ValueError) as exc:
+                last_error = str(exc)
+                trace.append(TraceEntry(round=requests, tool=call.name, arguments=call.arguments,
+                                        result={'error': last_error}))
+                continue
+            last_error = None
+            findings = candidate
+            reviewed.update(unreviewed)
+            reviews = assessment.reviews
+            trace.append(TraceEntry(round=requests, tool=call.name, arguments=call.arguments,
+                                    result={'accepted_as_assessment': True,
+                                            'provisional_status': aggregate_status(findings)}))
+        for review in reviews:
             for lead in review.leads:
                 key = (lead.bounds.min_x, lead.bounds.min_y, lead.bounds.max_x,
                        lead.bounds.max_y, lead.source)
@@ -268,11 +361,11 @@ def investigate_obligations(before: FloorPlan, after: FloorPlan, evidence: Evide
                 trace.append(TraceEntry(round=requests, tool='follow_lead',
                                         arguments=lead.model_dump_json(),
                                         result={**entry, 'new_ids': new}))
-        if not pending:
+        if not pending and (not revised or (candidate is not None and set(inspected) <= reviewed)):
             return finish('submitted', 'complete')
         # An assessment is not final while retrieved candidate obligations remain.
         trace.append(TraceEntry(round=requests, tool='submission_deferred', arguments='{}',
-                                result={'pending_count': len(pending)}))
+                                result={'pending_count': len(pending), **({'unreviewed_count': len(set(inspected) - reviewed)} if revised else {})}))
 
     return finish('round_limit', 'budget_exhausted',
                   'Budget exhausted before all registered evidence obligations could be assessed.')
@@ -283,7 +376,7 @@ def main():
     parser.add_argument('preliminary')
     parser.add_argument('detailed')
     parser.add_argument('evidence')
-    parser.add_argument('--strategy', choices=['obligation', 'small_context'], default='obligation')
+    parser.add_argument('--strategy', choices=['obligation', 'small_context', 'obligation_v41', 'small_context_v41'], default='small_context_v41')
     parser.add_argument('--model', default=os.getenv('OPENAI_MODEL', DEFAULT_MODEL))
     parser.add_argument('--max-rounds', type=int, choices=range(1,21), default=8, metavar='1..20')
     parser.add_argument('--output', type=Path, default=Path('output/investigation-obligation.json'))
