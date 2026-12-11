@@ -1,7 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="548" viewBox="0 0 900 548" role="img" aria-labelledby="title description">
-<title id="title">Example: room subdivision</title><desc id="description">6 × 6 m synthetic property · planar coordinates in metres</desc>
-<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#8194a8"/></marker></defs>
-<rect x="0" y="0" width="900" height="548" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="1.5"/>
-<text x="28" y="38" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#172638" text-anchor="start">Example: room subdivision</text><text x="28" y="62" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#53667a" text-anchor="start">6 × 6 m synthetic property · planar coordinates in metres</text>
-<text x="220" y="95" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#172638" text-anchor="middle">Preliminary · 3 rooms</text><text x="680" y="95" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#172638" text-anchor="middle">Detailed · 4 rooms</text><rect x="46" y="114" width="348" height="348" rx="0" fill="#f5f8fc" stroke="#172638" stroke-width="1.5"/><rect x="46" y="346" width="174" height="116" rx="0" fill="#e8eff8" stroke="none" stroke-width="1.5"/><rect x="220" y="346" width="174" height="116" rx="0" fill="#ecf2f7" stroke="none" stroke-width="1.5"/><rect x="46" y="114" width="348" height="232" rx="0" fill="#e7f2fd" stroke="none" stroke-width="1.5"/><rect x="46" y="114" width="348" height="348" fill="none" stroke="#172638" stroke-width="3"/><line x1="46" y1="346" x2="394" y2="346" stroke="#172638" stroke-width="2" /><line x1="220" y1="462" x2="220" y2="346" stroke="#172638" stroke-width="2" /><line x1="104" y1="346" x2="162" y2="346" stroke="#3974ae" stroke-dasharray="5 3" stroke-width="4"/><line x1="307" y1="346" x2="353.4" y2="346" stroke="#3974ae" stroke-dasharray="5 3" stroke-width="4"/><text x="133" y="400" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#172638" text-anchor="middle">Kitchen</text><text x="133" y="420" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#53667a" text-anchor="middle">6 m²</text><text x="307" y="400" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#172638" text-anchor="middle">Bathroom</text><text x="307" y="420" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#53667a" text-anchor="middle">6 m²</text><text x="220" y="226" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#172638" text-anchor="middle">Living room</text><text x="220" y="246" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#53667a" text-anchor="middle">24 m²</text><rect x="506" y="114" width="348" height="348" rx="0" fill="#f5f8fc" stroke="#172638" stroke-width="1.5"/><rect x="506" y="346" width="174" height="116" rx="0" fill="#e8eff8" stroke="none" stroke-width="1.5"/><rect x="680" y="346" width="174" height="116" rx="0" fill="#ecf2f7" stroke="none" stroke-width="1.5"/><rect x="506" y="114" width="232" height="232" rx="0" fill="#e7f2fd" stroke="none" stroke-width="1.5"/><rect x="738" y="114" width="116" height="232" rx="0" fill="#e4f4ed" stroke="none" stroke-width="1.5"/><rect x="506" y="114" width="348" height="348" fill="none" stroke="#172638" stroke-width="3"/><line x1="506" y1="346" x2="854" y2="346" stroke="#172638" stroke-width="2" /><line x1="680" y1="462" x2="680" y2="346" stroke="#172638" stroke-width="2" /><line x1="564" y1="346" x2="622" y2="346" stroke="#3974ae" stroke-dasharray="5 3" stroke-width="4"/><line x1="767" y1="346" x2="813.4" y2="346" stroke="#3974ae" stroke-dasharray="5 3" stroke-width="4"/><text x="593" y="400" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#172638" text-anchor="middle">Kitchen</text><text x="593" y="420" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#53667a" text-anchor="middle">6 m²</text><text x="767" y="400" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#172638" text-anchor="middle">Bathroom</text><text x="767" y="420" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#53667a" text-anchor="middle">6 m²</text><line x1="738" y1="346" x2="738" y2="114" stroke="#188269" stroke-width="5"/><line x1="738" y1="288" x2="738" y2="241.60000000000002" stroke="#3974ae" stroke-width="5" stroke-dasharray="4 3"/><text x="622" y="226" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#172638" text-anchor="middle">Living room</text><text x="622" y="246" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#53667a" text-anchor="middle">16 m²</text><text x="796" y="226" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#172638" text-anchor="middle">Office</text><text x="796" y="246" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#53667a" text-anchor="middle">8 m²</text><path d="M410 288H490" fill="none" stroke="#8194a8" stroke-width="2" marker-end="url(#arrow)"/><text x="220" y="492" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#53667a" text-anchor="middle">Total area: 36 m²</text><text x="680" y="492" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#188269" text-anchor="middle">+4 m partition · +0.8 m door</text><text x="28" y="525" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#53667a" text-anchor="start">Geometric differences are not evidence that the revised plan is correct.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="620" viewBox="0 0 980 620" role="img" aria-labelledby="title description">
+<title id="title">Example: floor-plan discrepancy</title>
+<desc id="description">Two 6 by 6 metre synthetic floor plans. The revised plan adds a 4 metre partition separating living room and office, with a new 0.8 metre doorway. Existing kitchen and bathroom doorways are unchanged. Dimensions and a legend identify the changes.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#53667a"/></marker></defs>
+<rect x="1" y="1" width="978" height="618" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="1.5"/>
+<text x="28" y="38" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#172638" text-anchor="start">Example: floor-plan discrepancy</text>
+<text x="28" y="64" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#53667a" text-anchor="start">6 × 6 m synthetic floor plan</text>
+<text x="226" y="101" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#172638" text-anchor="middle">Initial floor plan · 3 rooms</text>
+<text x="700" y="101" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#172638" text-anchor="middle">Revised floor plan · 4 rooms</text>
+<rect x="46" y="362" width="180" height="120" rx="0" fill="#e8eff8" stroke="none" stroke-width="0"/>
+<rect x="226" y="362" width="180" height="120" rx="0" fill="#ecf2f7" stroke="none" stroke-width="0"/>
+<rect x="46" y="122" width="360" height="240" rx="0" fill="#e7f2fd" stroke="none" stroke-width="0"/>
+<rect x="46" y="122" width="360" height="360" rx="0" fill="none" stroke="#172638" stroke-width="3.5"/>
+<line x1="46" y1="362" x2="106" y2="362" stroke="#172638" stroke-width="3"/>
+<line x1="166" y1="362" x2="316" y2="362" stroke="#172638" stroke-width="3"/>
+<line x1="364" y1="362" x2="406" y2="362" stroke="#172638" stroke-width="3"/>
+<line x1="226" y1="482" x2="226" y2="362" stroke="#172638" stroke-width="3"/>
+<rect x="107.5" y="358" width="57" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="0"/>
+<line x1="106" y1="357" x2="106" y2="367" stroke="#172638" stroke-width="2.4"/>
+<line x1="166" y1="357" x2="166" y2="367" stroke="#172638" stroke-width="2.4"/>
+<rect x="317.5" y="358" width="44.999999999999986" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="0"/>
+<line x1="316" y1="357" x2="316" y2="367" stroke="#172638" stroke-width="2.4"/>
+<line x1="364" y1="357" x2="364" y2="367" stroke="#172638" stroke-width="2.4"/>
+<text x="136" y="419" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#172638" text-anchor="middle">Kitchen</text>
+<text x="136" y="440" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#53667a" text-anchor="middle">6 m²</text>
+<text x="316" y="419" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#172638" text-anchor="middle">Bathroom</text>
+<text x="316" y="440" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#53667a" text-anchor="middle">6 m²</text>
+<text x="226" y="239" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#172638" text-anchor="middle">Living room</text>
+<text x="226" y="260" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#53667a" text-anchor="middle">24 m²</text>
+<rect x="520" y="362" width="180" height="120" rx="0" fill="#e8eff8" stroke="none" stroke-width="0"/>
+<rect x="700" y="362" width="180" height="120" rx="0" fill="#ecf2f7" stroke="none" stroke-width="0"/>
+<rect x="520" y="122" width="240" height="240" rx="0" fill="#e7f2fd" stroke="none" stroke-width="0"/>
+<rect x="760" y="122" width="120" height="240" rx="0" fill="#e4f4ed" stroke="none" stroke-width="0"/>
+<rect x="520" y="122" width="360" height="360" rx="0" fill="none" stroke="#172638" stroke-width="3.5"/>
+<line x1="520" y1="362" x2="580" y2="362" stroke="#172638" stroke-width="3"/>
+<line x1="640" y1="362" x2="790" y2="362" stroke="#172638" stroke-width="3"/>
+<line x1="838" y1="362" x2="880" y2="362" stroke="#172638" stroke-width="3"/>
+<line x1="700" y1="482" x2="700" y2="362" stroke="#172638" stroke-width="3"/>
+<rect x="581.5" y="358" width="57" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="0"/>
+<line x1="580" y1="357" x2="580" y2="367" stroke="#172638" stroke-width="2.4"/>
+<line x1="640" y1="357" x2="640" y2="367" stroke="#172638" stroke-width="2.4"/>
+<rect x="791.5" y="358" width="44.999999999999986" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="0"/>
+<line x1="790" y1="357" x2="790" y2="367" stroke="#172638" stroke-width="2.4"/>
+<line x1="838" y1="357" x2="838" y2="367" stroke="#172638" stroke-width="2.4"/>
+<text x="610" y="419" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#172638" text-anchor="middle">Kitchen</text>
+<text x="610" y="440" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#53667a" text-anchor="middle">6 m²</text>
+<text x="790" y="419" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#172638" text-anchor="middle">Bathroom</text>
+<text x="790" y="440" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#53667a" text-anchor="middle">6 m²</text>
+<line x1="760" y1="122" x2="760" y2="254" stroke="#188269" stroke-width="5"/>
+<line x1="760" y1="302" x2="760" y2="362" stroke="#188269" stroke-width="5"/>
+<rect x="756" y="256" width="8" height="44" rx="0" fill="#ffffff" stroke="none" stroke-width="0"/>
+<line x1="754" y1="302" x2="766" y2="302" stroke="#3974ae" stroke-width="3"/>
+<line x1="754" y1="254" x2="766" y2="254" stroke="#3974ae" stroke-width="3"/>
+<text x="640" y="224" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#172638" text-anchor="middle">Living room</text>
+<text x="640" y="245" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#53667a" text-anchor="middle">16 m²</text>
+<text x="820" y="199.99999999999997" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#172638" text-anchor="middle">Office</text>
+<text x="820" y="220.99999999999997" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#53667a" text-anchor="middle">8 m²</text>
+<line x1="767" y1="254" x2="783" y2="254" stroke="#3974ae" stroke-width="1.3"/>
+<line x1="767" y1="302" x2="783" y2="302" stroke="#3974ae" stroke-width="1.3"/>
+<line x1="778" y1="254" x2="778" y2="302" stroke="#3974ae" stroke-width="1.5"/>
+<text x="787" y="275" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#3974ae" text-anchor="start">0.8 m</text>
+<text x="787" y="293" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#3974ae" text-anchor="start">doorway</text>
+<line x1="880" y1="122" x2="912" y2="122" stroke="#188269" stroke-width="1.4"/>
+<line x1="880" y1="362" x2="912" y2="362" stroke="#188269" stroke-width="1.4"/>
+<line x1="906" y1="122" x2="906" y2="362" stroke="#188269" stroke-width="1.5"/>
+<text x="916" y="247" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#188269" text-anchor="start">4 m</text>
+<path d="M423 302H499" fill="none" stroke="#53667a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="226" y="510" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#53667a" text-anchor="middle">Total area: 36 m²</text>
+<text x="700" y="510" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#188269" text-anchor="middle">Added: 4 m partition wall and 0.8 m-wide doorway</text>
+<line x1="28" y1="532" x2="952" y2="532" stroke="#d9e3ed" stroke-width="1"/>
+<line x1="40" y1="551" x2="76" y2="551" stroke="#172638" stroke-width="3"/>
+<text x="87" y="556" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#172638" text-anchor="start">Unchanged wall</text>
+<line x1="245" y1="551" x2="257" y2="551" stroke="#172638" stroke-width="3"/>
+<line x1="275" y1="551" x2="287" y2="551" stroke="#172638" stroke-width="3"/>
+<line x1="257" y1="546" x2="257" y2="556" stroke="#172638" stroke-width="2"/>
+<line x1="275" y1="546" x2="275" y2="556" stroke="#172638" stroke-width="2"/>
+<text x="298" y="556" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#172638" text-anchor="start">Existing doorway</text>
+<line x1="464" y1="551" x2="500" y2="551" stroke="#188269" stroke-width="5"/>
+<text x="511" y="556" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#172638" text-anchor="start">New partition wall</text>
+<line x1="698" y1="551" x2="710" y2="551" stroke="#188269" stroke-width="4"/>
+<line x1="728" y1="551" x2="740" y2="551" stroke="#188269" stroke-width="4"/>
+<line x1="710" y1="546" x2="710" y2="556" stroke="#3974ae" stroke-width="2.5"/>
+<line x1="728" y1="546" x2="728" y2="556" stroke="#3974ae" stroke-width="2.5"/>
+<text x="751" y="556" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#172638" text-anchor="start">New doorway</text>
+<text x="28" y="583" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#172638" text-anchor="start">Detected changes must be verified against independent evidence.</text>
+<text x="28" y="603" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#53667a" text-anchor="start">The 4 m measurement includes the doorway; neither plan is assumed to be correct.</text>
 </svg>
